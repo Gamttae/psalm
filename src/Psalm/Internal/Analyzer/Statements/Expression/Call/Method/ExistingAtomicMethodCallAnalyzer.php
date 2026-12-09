@@ -103,6 +103,9 @@ final class ExistingAtomicMethodCallAnalyzer extends CallAnalyzer
 
         $result->existent_method_ids[$method_id->__toString()] = true;
 
+        // every path below analyses the arguments of a call that is not a first-class callable
+        $result->arguments_analyzed = $result->arguments_analyzed || !$stmt->isFirstClassCallable();
+
         if ($context->collect_initializations && $context->calling_method_id) {
             $initialization_context = clone $context;
             [$calling_method_class] = explode('::', $context->calling_method_id);
@@ -310,8 +313,6 @@ final class ExistingAtomicMethodCallAnalyzer extends CallAnalyzer
                 $method_storage,
             );
         }
-
-        $result->arguments_analyzed = $result->arguments_analyzed || !$is_first_class_callable;
 
         $args_checked = $is_first_class_callable || self::checkMethodArgs(
             $method_id,
